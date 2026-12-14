@@ -12,10 +12,10 @@ Times are Central (UTC-6) on 2026-12-13, with UTC in brackets. Newest status is 
 
 ## Bug 2: the pipeline did not start by itself (RESOLVED, cause not proven)
 
-- **Status:** working at 21:50 (03:50 UTC). Pushes and pull requests now start the pipeline by themselves. We never changed a setting to fix it, so the exact cause is not proven (see below).
+- **Status:** working at 21:34 (03:34 UTC). Pushes and pull requests now start the pipeline by themselves. We never changed a setting to fix it, so the exact cause is not proven (see below).
 - **When it started:** from the first push at 21:18 (03:18 UTC). That push sent four branches at once. Later single-branch pushes (21:19, 21:22, 21:24) and the pull request opened at 21:20 also started nothing. GitHub showed zero runs until the first manual one at 21:23.
 - **How we found out:** after pushing, `gh run list` and `gh pr checks` showed no runs and "no checks reported". Actions were switched on for the repo, GitHub's status page said all systems operational, and older repos on the account ran fine.
-- **How we narrowed it down (about 21:35 to 21:50):**
+- **How we narrowed it down (21:33 to 21:34, 03:33 to 03:34 UTC; the other-login push was a few minutes earlier):**
   1. Pushed with the other saved login: still nothing, so the login was not the cause.
   2. Pushed a tiny throwaway workflow (`on: push`, one echo) on a new branch `ci-probe`: it ran at once. So the repo and Actions work.
   3. Pushed a copy of our full pipeline file on that branch: it ran too. So the pipeline file itself is valid.
@@ -25,4 +25,4 @@ Times are Central (UTC-6) on 2026-12-13, with UTC in brackets. Newest status is 
 - **Lesson:** push the four branches in separate pushes, not one, and expect a few minutes of delay after switching a repo to public.
 
 ## Still to do
-- `main` and `testing` still have Bug 1 until pull request 1 (the fix) is merged into `main` and `main` is copied to `testing`. The `testing` pipeline run at 21:50 failed for that reason (same "Permission denied" error). `production` got the same fix directly with this file.
+- `main` and `testing` still have Bug 1 until pull request 1 (the fix) is merged into `main` and `main` is copied to `testing`. The `testing` pipeline run at 21:34 failed for that reason (same "Permission denied" error). `production` got the same fix directly with this file.
