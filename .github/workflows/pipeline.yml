@@ -1,6 +1,7 @@
 # CI on every push and pull request to the four branches. CD (the release job) only runs on production.
 name: pipeline
 on:
+  workflow_dispatch:
   push:
     branches: [main, production, features, testing]
   pull_request:
@@ -19,7 +20,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Secrets check
-        run: ./script/secrets-check
+        run: bash ./script/secrets-check
       - name: Required files exist
         run: test -s CLAUDE.md && test -s .gitignore
   release:
