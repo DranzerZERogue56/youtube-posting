@@ -1,6 +1,7 @@
 # CI on every push and pull request to the four branches. CD (the release job) only runs on production.
 name: pipeline
 on:
+  workflow_dispatch:
   push:
     branches: [main, production, features, testing]
   pull_request:
