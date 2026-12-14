@@ -1,0 +1,43 @@
+# CI on every push and pull request to the four branches. CD (the release job) only runs on production.
+name: pipeline
+on:
+  push:
+    branches: [main, production, features, testing]
+  pull_request:
+    branches: [main, production, features, testing]
+permissions:
+  contents: read
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Secrets check
+        run: ./script/secrets-check
+      - name: Required files exist
+        run: test -s CLAUDE.md && test -s .gitignore
+  release:
+    # CD: a push to production (after a pull request is merged) makes a dated release.
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          tag="release-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "$tag" --generate-notes

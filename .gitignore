@@ -1,0 +1,10 @@
+# secrets and sign-in files: never commit
+client_secret*.json
+*token*.json
+.env
+.env.*
+# logs and big media (videos live in pixel-youtube, not here)
+*.log
+*.mp4
+*.mov
+*.wav
